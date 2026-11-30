@@ -11,6 +11,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network DBus WebSocket
 find_package(LayerShellQt REQUIRED)
 # KDE 桌面级快捷键。未安装时跳过，其他桌面仍可编译。
 find_package(KF6GlobalAccel QUIET)
+find_package(KF6Service QUIET)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm>=0.3.3)
@@ -361,6 +362,11 @@ target_link_libraries(hyprendfield PRIVATE
 if(KF6GlobalAccel_FOUND)
     target_link_libraries(hyprendfield PRIVATE KF6::GlobalAccel)
     target_compile_definitions(hyprendfield PRIVATE HAVE_KGLOBALACCEL)
+endif()
+
+if(KF6Service_FOUND)
+    target_link_libraries(hyprendfield PRIVATE KF6::Service)
+    target_compile_definitions(hyprendfield PRIVATE HAVE_KSERVICE)
 endif()
 
 target_compile_options(hyprendfield PRIVATE
