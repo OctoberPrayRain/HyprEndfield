@@ -150,7 +150,7 @@ Item {
 
     readonly property bool appLauncherActive: selectedModule === "addApp"
     readonly property var launcherButtons: {
-        if (typeof appShortcutsController === "undefined") return []
+        if (!appLauncherActive || typeof appShortcutsController === "undefined") return []
         // 依赖分类目录版本，装/卸应用后右侧类别自动同步。
         const revision = appShortcutsController.catalogRevision
         return [{ key: "category:back", backToMenu: true, label: qsTr("返回上级"), glyph: "back" }]
