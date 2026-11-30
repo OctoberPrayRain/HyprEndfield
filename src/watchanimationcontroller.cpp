@@ -199,6 +199,7 @@ struct WatchAnimationController::Data
     Clip entrance;
     Clip ambient;
     Clip exit;
+    QVector<QString> rightAlphaPaths;
     QVector<QPair<QString, QString>> ambientBindings;
     QHash<QString, double> ambientRates;
     QVector<QString> triangleIDs;
@@ -565,6 +566,13 @@ struct WatchAnimationController::Data
             }
         }
 
+        const QString rightGroup = QStringLiteral("Content/WatchNode/canvas_watch/RightBottomNode/ScrollView/Viewport/ScrollViewContent/RightBotton/Group");
+        for (int group = 1; ; ++group) {
+            const QString path = rightGroup + QString::number(group);
+            if (!curve(entrance, path, QStringLiteral("m_Alpha"))) break;
+            rightAlphaPaths.append(path);
+        }
+
         const QJsonObject blur = readJson(QStringLiteral(":/assets/watch/watch-blur.json")).object();
         const auto blurBody = [](const QJsonObject &root, const QString &name) {
             return root.value(name).toObject().value(QStringLiteral("curve")).toObject()
@@ -677,7 +685,7 @@ double WatchAnimationController::clipTime(int phase, double elapsed) const
     return (2.0 * progress - progress * progress) * length;
 }
 
-QVariantMap WatchAnimationController::frame(int phase, double time) const
+QVariantMap WatchAnimationController::frame(int phase, double time, int rightButtonCount) const
 {
     QVariantMap frame;
     if (!m_data->valid) {
@@ -700,7 +708,6 @@ QVariantMap WatchAnimationController::frame(int phase, double time) const
                           0.0, 1.0);
     };
     const QString middle = QStringLiteral("Content/WatchNode/canvas_watch/MiddleDecoNode/");
-    const QString right = QStringLiteral("Content/WatchNode/canvas_watch/RightBottomNode/ScrollView/Viewport/ScrollViewContent/RightBotton/");
     const QString left = QStringLiteral("Content/WatchNode/canvas_watch/LeftBottomNode/LeftBottomNode01/");
 
     frame.insert(QStringLiteral("rootZ"), m_data->scalar(phase, time,
@@ -740,9 +747,9 @@ QVariantMap WatchAnimationController::frame(int phase, double time) const
     frame.insert(QStringLiteral("leftAlpha"), leftAlpha);
 
     QVariantList rightAlpha;
-    for (int index = 0; index < 12; ++index) {
-        const int group = index / 2 + 1;
-        rightAlpha.append(alpha(right + QStringLiteral("Group%1").arg(group)));
+    for (int index = 0; index < rightButtonCount && !m_data->rightAlphaPaths.isEmpty(); ++index) {
+        const qsizetype group = (index / 2) % m_data->rightAlphaPaths.size();
+        rightAlpha.append(alpha(m_data->rightAlphaPaths.at(group)));
     }
     frame.insert(QStringLiteral("rightAlpha"), rightAlpha);
 

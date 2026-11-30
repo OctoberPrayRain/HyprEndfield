@@ -56,13 +56,13 @@ Item {
     readonly property real closingSequenceDuration: closingDurationScale * (closingLeadDuration + sourceWatchAnimation.closingDuration)
     readonly property real sourceAnimationTime: sourceWatchAnimation.clipTime(animationPhase, renderTime)
     readonly property real centralClosingTime: animationPhase === 2 ? Math.max(0, Math.min(closingLeadDuration, renderTime + closingLeadDuration)) : sourceAnimationTime
-    readonly property var animationFrame: sourceWatchAnimation.frame(animationPhase, sourceAnimationTime)
-    readonly property var settledFrame: sourceWatchAnimation.frame(0, sourceWatchAnimation.openingDuration)
-    readonly property var baseContentAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, renderContentTime) : animationPhase === 2 ? sourceWatchAnimation.frame(animationPhase, centralClosingTime) : animationFrame
-    readonly property var contentAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, Math.min(sourceWatchAnimation.openingDuration, renderContentTime + contentAdvanceDuration)) : animationFrame
-    readonly property var navigationAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, Math.min(sourceWatchAnimation.openingDuration, renderContentTime + contentAdvanceDuration)) : animationFrame
+    readonly property var animationFrame: sourceWatchAnimation.frame(animationPhase, sourceAnimationTime, rightButtons.length)
+    readonly property var settledFrame: sourceWatchAnimation.frame(0, sourceWatchAnimation.openingDuration, rightButtons.length)
+    readonly property var baseContentAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, renderContentTime, rightButtons.length) : animationPhase === 2 ? sourceWatchAnimation.frame(animationPhase, centralClosingTime, rightButtons.length) : animationFrame
+    readonly property var contentAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, Math.min(sourceWatchAnimation.openingDuration, renderContentTime + contentAdvanceDuration), rightButtons.length) : animationFrame
+    readonly property var navigationAnimationFrame: animationPhase === 1 ? sourceWatchAnimation.frame(animationPhase, Math.min(sourceWatchAnimation.openingDuration, renderContentTime + contentAdvanceDuration), rightButtons.length) : animationFrame
     // WatchBlur has a separate linear wrapper in the source project.
-    readonly property real backdropOpacity: sourceWatchAnimation.frame(animationPhase, renderTime).backdropOpacity
+    readonly property real backdropOpacity: sourceWatchAnimation.frame(animationPhase, renderTime, rightButtons.length).backdropOpacity
     readonly property bool transitioning: sourceClip.running || contentClip.running
     readonly property real contentOverlapDuration: 0.40
 
